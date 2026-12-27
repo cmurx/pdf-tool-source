@@ -1,10 +1,15 @@
-// PDF工具：CMURx 品牌與首頁的快速操作引導（指南第 1.2 節 A、第 8 節）。build.mjs 放進每個最上層的頁面（defer）。
-// - 導覽列的網站名稱下面加小字「CMURx」；右邊顯示目前登入的帳號與「登出」；從工作台進來的工作台使用者，最左邊多一個回工作台的 ☰
+// PDF工具：CMURx 品牌與首頁的快速操作引導（指南第 1.2 節 A、第 8 節）。build.mjs 放進每個最上層的頁面，緊接在 theme.css 後面、同步載入：
+// 放在工作台裡的時候，第一格就要是工作台選的深淺色、沒有自己的頁首。
+// - 導覽列的網站名稱下面加小字「CMURx」；右邊顯示目前登入的帳號與「登出」；從工作台進來的工作台使用者，最左邊多一顆「回工作台」
+// - 放在工作台裡（desk.cmu.tw/pdf 的框，工作台/外框只有一份_規格.md 第 3.3 節）：頁首藏起來，用工作台的外框；跟工作台只講三件事，見 deskFrame()
 // - 首頁（有 #tools-header）在搜尋框下面加「第一次用 PDF 工具箱？」：只在繁體中文介面顯示，按關閉後這台裝置不再顯示
-// 圖示照共用前端規範用 Lucide（0.469.0 的 lightbulb、x、user、log-out、menu、house、file-text、external-link），行內 SVG。
+// 圖示照共用前端規範用 Lucide（0.469.0 的 lightbulb、x、user、log-out、arrow-left），行內 SVG。
 (function () {
   'use strict';
   var HIDE_KEY = 'cmurx_guide_hidden';
+  // 只有工作台嵌得進來（security-headers.json 的 frame-ancestors）；本機測試的工作台網址不固定
+  var IN_DESK = window.parent !== window;
+  var DESK = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '*' : 'https://desk.cmu.tw';
 
   function el(tag, attrs, children) {
     var e = document.createElement(tag);
@@ -72,36 +77,61 @@
     anchor.after(box);
   }
 
-  // 導覽列最左邊的 ☰：從工作台進來的工作台使用者才有（/auth/me 的 desk；設計方案/PDF單一登入_規格.md 第 5 節）。
-  // 項目是靜態連結，不問工作台（跨站 fetch 會碰到 CSP 與第三方 cookie），所以沒有待辦數、表單承辦、後台。
-  // 工作台是別的網站：開新分頁（同工作台選單的規則），PDF 這一頁正在處理的檔案不會不見。連結寫完整網址（理由見下面登出的註解）。
-  // 不放「PDF 工具箱」：回本站首頁用左上角的標誌；放了要判斷首頁與語言前綴（第二輪 /code-review 第 5、6 項，2026-10-31 拿掉）
-  function deskMenu(row) {
-    if (document.getElementById('cmurx-desk-menu')) return;
-    var ext = function () { return el('span', { class: 'cmurx-desk-ext' }, [icon(['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'])]); };
-    var item = function (href, label, paths) {
-      return el('li', {}, [el('a', { href: href, target: '_blank', rel: 'noopener', 'aria-label': label + '（開新分頁）' },
-        [icon(paths), el('span', {}, [label]), ext()])]);
-    };
-    var panel = el('ul', { id: 'cmurx-desk-menu', class: 'cmurx-desk-menu', hidden: '' }, [
-      item('https://desk.cmu.tw/', '工作台首頁', ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z']),
-      item('https://desk.cmu.tw/reports', '報告', ['M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4', 'M10 9H8', 'M16 13H8', 'M16 17H8']),
-    ]);
-    var btn = el('button', { type: 'button', class: 'cmurx-desk-btn', 'aria-expanded': 'false', 'aria-controls': 'cmurx-desk-menu', 'aria-label': '工作台選單' },
-      [icon(['M4 6h16', 'M4 12h16', 'M4 18h16'])]);
-    var wrap = el('div', { class: 'cmurx-desk' }, [btn, panel]);
-    function setOpen(open) {
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.hidden = !open;
-    }
-    btn.addEventListener('click', function () { setOpen(panel.hidden); });
-    document.addEventListener('click', function (e) { if (!panel.hidden && !wrap.contains(e.target)) setOpen(false); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+  // 導覽列最左邊的「回工作台」：從工作台進來的工作台使用者才有（/auth/me 的 desk；設計方案/PDF單一登入_規格.md 第 5 節）。
+  // 不列工作台的功能：外框只有工作台那一份，要在外框裡用 PDF 就從工作台打開。開新分頁，這一頁正在處理的檔案不會不見
+  function deskLink(row) {
+    if (row.querySelector('.cmurx-desk-link')) return;
+    row.prepend(el('a', { class: 'cmurx-desk-link', href: 'https://desk.cmu.tw/', target: '_blank', rel: 'noopener', 'aria-label': '回工作台（開新分頁）' },
+      [icon(['m12 19-7-7 7-7', 'M19 12H5']), el('span', {}, ['工作台'])]));
+  }
+
+  // ---- 放在工作台裡 ----
+
+  // theme.css 的淺色寫在 @media (prefers-color-scheme: light)，瀏覽器不會讓框裡跟著外層選的走，所以把那幾段直接打開或關掉
+  var lightRules = [];
+  function findLight(rules) {
+    Array.prototype.forEach.call(rules, function (r) {
+      if (r.media && /prefers-color-scheme:\s*light/.test(r.media.mediaText)) lightRules.push(r);
+      else if (r.cssRules && !r.selectorText) findLight(r.cssRules);
     });
-    // 點了開新分頁的項目：這一頁收起選單
-    panel.addEventListener('click', function (e) { if (e.target.closest('a[target="_blank"]')) setOpen(false); });
-    row.prepend(wrap);
+  }
+  // 工作台把選的深淺色寫在框的名字上（window.name），框裡換頁還在；中途換了用訊息告訴這裡，順手改名字，下一頁也對
+  function setTheme(t) {
+    if (t !== 'light' && t !== 'dark') return;
+    window.name = 'cmurx-' + t;
+    lightRules.forEach(function (r) { r.media.mediaText = t === 'light' ? 'all' : 'not all'; });
+  }
+
+  // 跟工作台講三件事：現在是哪個工具（麵包屑、網址）、有沒有選了檔案還沒下載（離開前先問）、深淺色。不傳檔名、不傳帳號
+  var busy = false;
+  function tellDesk() {
+    var h1 = document.querySelector('#uploader h1, main h1, h1'), tool = !document.getElementById('tools-header');
+    window.parent.postMessage({ cmurx: 'pdf', path: location.pathname, title: tool && h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '', busy: busy }, DESK);
+  }
+  function setBusy(v) { if (busy !== v) { busy = v; tellDesk(); } }
+  function deskFrame() {
+    document.addEventListener('change', function (e) { if (e.target.type === 'file' && e.target.files && e.target.files.length) setBusy(true); }, true);
+    document.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) setBusy(true); }, true);
+    // 上游下載檔案都是做一個沒有放進頁面的 <a download> 再按它，頁面上聽不到，所以從按的那一下知道
+    var click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) setBusy(false); return click.apply(this, arguments); };
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      if (a.hasAttribute('download')) setBusy(false);
+      else if (/^https?:$/.test(a.protocol) && a.origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener'; } // 別的網站不能放進工作台
+    }, true);
+    window.addEventListener('message', function (e) {
+      if (e.source !== window.parent || (DESK !== '*' && e.origin !== DESK) || !e.data || e.data.cmurx !== 'desk') return;
+      setTheme(e.data.theme);
+      if (document.readyState !== 'loading') tellDesk(); // 工作台等這一則，沒有回就當成打不開
+    });
+  }
+  // 工具名稱由上游翻成中文，比頁面晚到：變了再說一次
+  function watchTitle() {
+    tellDesk();
+    var h1 = document.querySelector('#uploader h1, main h1, h1');
+    if (h1) new MutationObserver(tellDesk).observe(h1, { childList: true, characterData: true, subtree: true });
   }
 
   // 導覽列右邊：目前登入的帳號＋登出（帳號向 /auth/me 問；cookie 是 HttpOnly，網頁讀不到）
@@ -114,7 +144,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.email) return;
-        if (data.desk === true) deskMenu(row);
+        if (data.desk === true) deskLink(row);
         box.append(
           el('span', { class: 'cmurx-account-email', title: data.email }, [
             icon(['M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2', 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z']),
@@ -129,9 +159,18 @@
   }
 
   function run() {
+    guide();
+    if (IN_DESK) { watchTitle(); return; }
     brandSub();
     account();
-    guide();
+  }
+  if (IN_DESK) {
+    document.documentElement.setAttribute('data-cmurx-in-desk', '');
+    try {
+      findLight(document.currentScript.previousElementSibling.sheet.cssRules); // 緊接在 theme.css 後面，這時一定載好了
+      setTheme((/^cmurx-(light|dark)$/.exec(window.name) || [])[1]);
+    } catch (e) { /* 換不了就跟著裝置 */ }
+    deskFrame();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();

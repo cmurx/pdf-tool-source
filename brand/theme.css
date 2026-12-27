@@ -224,83 +224,43 @@ body {
   }
 }
 
-/* 導覽列最左邊：回工作台的 ☰（brand.js 的 deskMenu()，只有工作台使用者） */
-.cmurx-desk {
-  position: relative;
-  margin-right: 8px;
+/* 導覽列最左邊：回工作台（brand.js 的 deskLink()，只有工作台使用者） */
+.cmurx-desk-link {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-right: 8px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--color-gray-200);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.cmurx-desk svg {
+.cmurx-desk-link:hover {
+  background: var(--color-gray-700);
+  color: var(--color-gray-50);
+}
+.cmurx-desk-link svg {
   width: 18px;
   height: 18px;
-  flex: none;
   stroke: currentColor;
   fill: none;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.cmurx-desk-btn {
-  min-width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-gray-200);
-  cursor: pointer;
+@media (max-width: 640px) {
+  .cmurx-desk-link span {
+    display: none;
+  }
 }
-.cmurx-desk-btn svg {
-  width: 22px;
-  height: 22px;
-}
-.cmurx-desk-btn:hover,
-.cmurx-desk-btn[aria-expanded="true"] {
-  background: var(--color-gray-700);
-  color: var(--color-gray-50);
-}
-.cmurx-desk-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 40;
-  min-width: 220px;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  border: 1px solid var(--color-gray-600);
-  border-radius: 12px;
-  background: var(--color-gray-800);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-.cmurx-desk-menu[hidden] {
+
+/* 放在工作台裡（brand.js 的 IN_DESK）：頁首用工作台的，頁尾（授權與原始碼的連結）留著 */
+html[data-cmurx-in-desk] nav[data-simple-nav] {
   display: none;
-}
-.cmurx-desk-menu a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
-  color: var(--color-gray-200);
-  font-size: 15px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.cmurx-desk-menu a:hover {
-  background: var(--color-gray-700);
-  color: var(--color-gray-50);
-}
-.cmurx-desk-ext {
-  margin-left: auto;
-  display: inline-flex;
-  color: var(--color-gray-400);
-}
-.cmurx-desk-ext svg {
-  width: 14px;
-  height: 14px;
 }
 
 /* 導覽列右邊：目前登入的帳號＋登出 */
@@ -456,7 +416,6 @@ body {
       linear-gradient(to bottom, rgba(60, 51, 42, 0.07) 1px, transparent 1px);
   }
   input[type='color'] { border-color: var(--color-gray-600); }
-  .cmurx-desk-menu { box-shadow: 0 8px 24px rgba(60, 51, 42, 0.18); }
 
   /* 上游自己是淺色的區塊（白底的書籤編輯器、PDF 預覽框；書籤的彈窗 .modal-content 是 bookmark.css 寫死白底）：
      灰階換回深色主題那組，裡面跟深色版的樣子一樣（只有說明文字較深） */

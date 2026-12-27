@@ -338,7 +338,7 @@ function addBranding() {
   // 瀏覽器網址列的顏色跟著裝置的淺色／深色（theme.css 的頁面底色）
   const tags = '<meta name="theme-color" content="#211a13" media="(prefers-color-scheme: dark)">'
     + '<meta name="theme-color" content="#f2ead9" media="(prefers-color-scheme: light)">'
-    + `<link rel="stylesheet" href="${css}"><script defer src="${js}"></script>`;
+    + `<link rel="stylesheet" href="${css}"><script src="${js}"></script>` // 不 defer、緊接在樣式後面：brand.js 開頭的說明;
   let pages = 0;
   for (const f of listFiles(ASSETS_DIR)) {
     if (!/^(?:[a-z]{2}(?:-[A-Z]{2})?\/)?[^/]+\.html$/.test(f.rel)) continue;
