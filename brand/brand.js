@@ -102,11 +102,13 @@
     lightRules.forEach(function (r) { r.media.mediaText = t === 'light' ? 'all' : 'not all'; });
   }
 
-  // 跟工作台講三件事：現在是哪個工具（麵包屑、網址）、有沒有選了檔案還沒下載（離開前先問）、深淺色。不傳檔名、不傳帳號
+  // 跟工作台講：現在是哪個工具（麵包屑、網址）、有沒有選了檔案還沒下載（離開前先問）、是不是要開新分頁才能用、深淺色。不傳檔名、不傳帳號
+  // 要隔離的工具（worker/src/isolation.js 的那一份，sso.test.mjs 比對）：Safari 在工作台裡沒有隔離，要開新分頁
+  var ISOLATED = /(?:^|\/)(?:(?:excel|odg|odp|ods|odt|pages|powerpoint|pub|rtf|vsd|word|wpd|wps)-to-pdf|pdf-to-tiff|pdf-workflow)(?:\.html)?\/?$/;
   var busy = false;
   function tellDesk() {
     var h1 = document.querySelector('#uploader h1, main h1, h1'), tool = !document.getElementById('tools-header');
-    window.parent.postMessage({ cmurx: 'pdf', path: location.pathname, title: tool && h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '', busy: busy }, DESK);
+    window.parent.postMessage({ cmurx: 'pdf', path: location.pathname, title: tool && h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '', busy: busy, tab: !window.crossOriginIsolated && ISOLATED.test(location.pathname) }, DESK);
   }
   function setBusy(v) { if (busy !== v) { busy = v; tellDesk(); } }
   function deskFrame() {

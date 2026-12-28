@@ -1,5 +1,5 @@
 {
-  "說明": "pdf.cmu.tw 所有回應的安全標頭，唯一的正本。build.mjs 產生靜態檔的 _headers，worker/src/index.js 用在 R2 大檔的回應。CSP 照上游 nginx 設定（scripts/generate-security-headers.mjs）拿掉所有外部來源；'unsafe-eval'、'wasm-unsafe-eval'、blob: 是 WASM 與 Web Worker 需要的。COOP／COEP：Office 轉檔（LibreOffice WASM）要 SharedArrayBuffer。frame-ancestors：'self' 是簽名、蓋章工具用 iframe 嵌自己的檢視器，desk.cmu.tw 是工作台把整個工具箱放進自己的外框（工作台/外框只有一份_規格.md 第 3.3 節；X-Frame-Options 寫不出兩個來源，所以不送）。CORP same-site：工作台那一頁開了 COEP，框裡的回應要明講同一個網站（cmu.tw）可以用。",
+  "說明": "pdf.cmu.tw 所有回應的安全標頭，唯一的正本。build.mjs 產生靜態檔的 _headers，worker/src/index.js 用在 R2 大檔的回應。CSP 照上游 nginx 設定（scripts/generate-security-headers.mjs）拿掉所有外部來源；'unsafe-eval'、'wasm-unsafe-eval'、blob: 是 WASM 與 Web Worker 需要的。COOP／COEP：Office 轉檔（LibreOffice WASM）要 SharedArrayBuffer；Safari 只有要用到的那幾頁才送 COOP same-origin（worker/src/isolation.js）。frame-ancestors：'self' 是簽名、蓋章工具用 iframe 嵌自己的檢視器，desk.cmu.tw 是工作台把整個工具箱放進自己的外框（工作台/外框只有一份_規格.md 第 3.3 節；X-Frame-Options 寫不出兩個來源，所以不送）。CORP same-site：工作台那一頁開了 COEP，框裡的回應要明講同一個網站（cmu.tw）可以用。",
   "csp": [
     "default-src 'self'",
     "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:",
