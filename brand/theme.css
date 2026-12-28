@@ -262,6 +262,21 @@ body {
 html[data-cmurx-in-desk] nav[data-simple-nav] {
   display: none;
 }
+/* 首頁：標題跟工作台的麵包屑重複，不占位置；一打開就看得到工具（2026-12-28） */
+html[data-cmurx-in-desk] #tools-header {
+  display: none;
+}
+html[data-cmurx-in-desk] #tools-header ~ #grid-view > .mb-8 {
+  margin-bottom: 16px;
+}
+html[data-cmurx-in-desk] .cmurx-guide {
+  margin-bottom: 16px;
+}
+@media (max-width: 640px) {
+  html[data-cmurx-in-desk] .cmurx-guide {
+    display: none;
+  }
+}
 
 /* 導覽列右邊：目前登入的帳號＋登出 */
 .cmurx-account {
