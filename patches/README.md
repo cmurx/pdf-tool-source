@@ -14,6 +14,8 @@
 - **驗證**（2026-10-16）：指定思源黑體、新細明體、標楷體、微軟正黑體的 Word 檔，以及沒指定字型的 Word 檔，轉出來的中文都正常（沒有的字型會改用思源黑體）。
 - **上游狀態**：還沒送（2026-10-16 查 issues 沒有人回報過）。系統負責人決定用個人 GitHub 帳號 fork 上游、送 PR。上游要求第一次送 PR 時簽貢獻者授權書（ICLA，CLA 機器人會在 PR 留言），內容包含允許上游把貢獻用在商業授權版本；代表雇主貢獻的要改簽 CCLA。PR 要以上游的 `main` 為基礎，送之前確認補丁還套得上。2026-10-17：已送 [PR #921](https://github.com/alam00000/bentopdf/pull/921)（fork `oa-cmu/bentopdf` 的 `fix/libreoffice-cjk-fonts`，以上游 `main` `b5a69f9` 為基礎，含補丁、換新版 worker、Dockerfile、`docs/self-hosting/docker.md`、CSP 產生腳本 `scripts/generate-security-headers.mjs`）。這裡的補丁只取其中 `src/` 與 `.env.example` 的部分，跟 PR 同步。
 
+2026-12-31：換到 v2.8.12 時重做（上游把載入訊息改成可翻譯的寫法，舊補丁的前後文對不上；新增的內容沒變）。
+
 ### 送上游的說明（草稿）
 
 > **Title:** Office to PDF: CJK text renders as boxes (allow injecting extra fonts into LibreOffice)
@@ -27,3 +29,9 @@
 > This PR adds an optional build-time variable `VITE_LIBREOFFICE_FONT_URLS` (comma-separated URLs). The fonts are fetched alongside `soffice.wasm`/`soffice.data` and passed to `WorkerBrowserConverter`; a failed font fetch only logs a warning. Self-hosters can point it at the Noto Sans CJK font they already serve for OCR, e.g. `VITE_LIBREOFFICE_FONT_URLS=/wasm/ocr/fonts/NotoSansCJKtc-Regular.otf`.
 >
 > Tested with .docx files using Noto Sans CJK TC, PMingLiU, DFKai-SB and Microsoft JhengHei (the missing ones fall back to the injected font) and with a file that specifies no East Asian font.
+
+## 0002-keep-language-without-prefix.patch：不帶語言的網址維持使用者的語言（2026-12-31）
+
+- **問題**：上游 v2.8.12 起，沒帶語言的網址（`/merge-pdf`）一律當英文，只有從站外進到首頁時才照瀏覽器語言轉；也不再讀舊版存的語言選擇。本站的書籤、工作台的連結多半不帶語言，換版後會突然變英文。
+- **補丁**：`src/js/language-redirect.js` 沒有新的語言選擇時改讀舊版的 `i18nextLng`；兩個都沒有時，每一頁（不只首頁）都照瀏覽器語言轉到有前綴的網址。選過英文的人維持英文。
+- **上游狀態**：沒送。這是本站的取捨（上游要讓英文網址固定下來給搜尋引擎），上游不一定要。

@@ -123,7 +123,9 @@ async function build() {
   const env = childEnv({ ...BUILD_ENV, npm_package_version: pkg.version });
   rmSync(join(SRC, 'dist'), { recursive: true, force: true });
   // 上游的 npm run build 用 POSIX 的環境變數寫法，Windows 跑不了，所以照它的步驟逐一執行
-  // （略過 sitemap、nginx 安全標頭與 SEO 檢查：這裡用不到，安全標頭由 _headers 與 Worker 加）
+  // （略過部落格、sitemap、nginx 安全標頭、SEO 處理與預先壓縮：這裡用不到，安全標頭由 _headers 與 Worker 加）
+  // 首頁引用的工具連結片段（src/partials/tool-links-static.html）v2.8.12 起不進上游的 git，要先產生，不然 vite 會停
+  run('node', ['scripts/generate-static-tool-links.mjs'], { cwd: SRC, env });
   run('npx', ['tsc'], { cwd: SRC, env });
   run('npx', ['vite', 'build'], { cwd: SRC, env });
   run('node', ['scripts/generate-i18n-pages.mjs'], {

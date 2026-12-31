@@ -4,7 +4,7 @@
 
 ## 網站跑的是什麼
 
-上游 BentoPDF [v2.8.8](https://github.com/alam00000/bentopdf/tree/f96cd4e5166f3d51393dfe9f3c440b5bb77802f1)（commit `f96cd4e5166f3d51393dfe9f3c440b5bb77802f1`），加上：
+上游 BentoPDF [v2.8.12](https://github.com/alam00000/bentopdf/tree/f1d685bcf607c904f0c6fb385e8048974a2bc8b0)（commit `f1d685bcf607c904f0c6fb385e8048974a2bc8b0`），加上：
 
 1. [`patches/`](patches/) 的補丁（說明見 [patches/README.md](patches/README.md)）。
 2. 把上游 `public/libreoffice-wasm/browser.worker.global.js` 換成 `node_modules/@matbee/libreoffice-converter/dist/browser.worker.global.js`（上游內附的舊版不支援注入字型）。
@@ -30,4 +30,4 @@ AGPL-3.0，見 [LICENSE](LICENSE)。BentoPDF 的著作權屬於其作者。
 
 # Modified source of PDF 工具箱 (pdf.cmu.tw)
 
-[pdf.cmu.tw](https://pdf.cmu.tw) runs [BentoPDF](https://github.com/alam00000/bentopdf) (AGPL-3.0); all processing happens in the browser. As required by AGPL-3.0 section 13, this repository provides the modified source: upstream v2.8.8 (`f96cd4e5166f3d51393dfe9f3c440b5bb77802f1`) + the patches in [`patches/`](patches/) + the LibreOffice worker swap described above, built with `node build.mjs`.
+[pdf.cmu.tw](https://pdf.cmu.tw) runs [BentoPDF](https://github.com/alam00000/bentopdf) (AGPL-3.0); all processing happens in the browser. As required by AGPL-3.0 section 13, this repository provides the modified source: upstream v2.8.12 (`f1d685bcf607c904f0c6fb385e8048974a2bc8b0`) + the patches in [`patches/`](patches/) + the LibreOffice worker swap described above, built with `node build.mjs`.

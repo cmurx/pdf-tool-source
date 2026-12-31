@@ -128,6 +128,121 @@ body {
   background: var(--color-gray-600);
 }
 
+/* 上游 v2.8.12 的首頁（landing.css，body.lp）有自己一套 --lp-* 變數與寫死的灰黑：接到上面同一組顏色，深色、淺色都跟著走（2026-12-31） */
+body.lp {
+  --lp-bg: var(--color-gray-900);
+  --lp-bg-2: var(--color-gray-800);
+  --lp-bg-3: var(--color-gray-700);
+  --lp-well: var(--color-gray-900);
+  --lp-line: var(--color-gray-700);
+  --lp-line-2: var(--color-gray-600);
+  --lp-text: var(--color-gray-100);
+  --lp-text-2: var(--color-gray-300);
+  --lp-dim: var(--color-gray-400);
+  --lp-accent: var(--color-indigo-600);
+  --lp-accent-hover: var(--color-indigo-700);
+  --lp-accent-2: var(--color-indigo-400);
+  --lp-accent-3: var(--color-indigo-300);
+  --lp-display: var(--font-sans);
+}
+/* 主色底的格子：深色、淺色都是實心赭紅，字固定白 */
+.lp .lp-cell--accent,
+.lp .lp-cell--accent :is(b, span, p) {
+  color: #fff;
+}
+/* 工具卡：圖示全部用主色（上游每類一色，淺底看不清楚），滑過往內加框 */
+.lp #tool-grid,
+.lp #tool-grid > [class*="is-cat-"] {
+  --tile-fg: var(--color-indigo-400);
+}
+.lp .category-header {
+  border-bottom-color: var(--lp-line);
+}
+.lp #tool-grid:not(.compact-mode) .tool-card:hover,
+.lp #tool-grid:not(.compact-mode) .tool-tile:hover .tool-card {
+  background: var(--lp-bg-2);
+  box-shadow: inset 0 0 0 1px var(--color-indigo-400);
+}
+/* 常用工具（釘選）的選單 */
+.tool-fav-menu-btn {
+  border-color: var(--color-gray-600);
+  background: var(--color-gray-800);
+  color: var(--color-gray-100);
+}
+.tool-fav-menu-btn svg {
+  fill: var(--color-indigo-400);
+}
+/* 設定彈窗 */
+.lp #shortcuts-modal > div {
+  border-color: var(--color-gray-600);
+  background: var(--color-gray-800);
+}
+.lp #shortcuts-modal > div > div:first-child,
+.lp #shortcuts-modal > div > div:last-child {
+  border-color: var(--color-gray-700);
+}
+.lp #shortcuts-modal div:has(> #shortcuts-tab-btn),
+.lp #shortcut-search,
+.lp #shortcuts-list .shortcut-item,
+.lp #preferences-tab-content .bg-gray-900 {
+  border-color: var(--color-gray-700);
+  background: var(--color-gray-900);
+}
+.lp #shortcuts-list .shortcut-input {
+  background: var(--color-gray-800);
+}
+.lp #close-shortcuts-modal:hover,
+.lp #shortcuts-list .shortcut-item:hover,
+.lp #preferences-tab-content a.bg-gray-900:hover,
+.lp #import-shortcuts-btn:hover,
+.lp #export-shortcuts-btn:hover {
+  border-color: var(--color-gray-600);
+  background: var(--color-gray-700);
+}
+.lp #shortcut-search:focus,
+.lp #shortcuts-list .shortcut-input:focus {
+  border-color: var(--color-indigo-400);
+  box-shadow: inset 0 0 0 2px var(--color-indigo-400);
+}
+.lp #shortcuts-tab-content > div:nth-child(2) {
+  border-color: var(--color-gray-600);
+  background: var(--color-gray-900);
+}
+.lp #shortcuts-tab-content > div:nth-child(2) .text-yellow-300 {
+  color: var(--color-yellow-300);
+}
+.lp #shortcuts-modal input.peer:not(:checked) + div {
+  background-color: var(--color-gray-600);
+}
+.lp #reset-shortcuts-btn,
+.lp #reset-shortcuts-btn:hover {
+  border-color: var(--color-red-400);
+  color: var(--color-red-400);
+}
+/* 處理中的轉圈（上游改成漸層，顏色寫死靛藍） */
+.solid-spinner {
+  background: conic-gradient(from 0turn, transparent 0deg, var(--color-indigo-400) 350deg);
+}
+/* 常見問題 */
+.faq-list,
+.faq-d {
+  border-color: var(--color-gray-700);
+}
+.faq-d,
+.faq-d-q:hover {
+  background-color: var(--color-gray-800);
+}
+.faq-d-q {
+  color: var(--color-gray-100);
+}
+.faq-d-a,
+.faq-d-icon {
+  color: var(--color-gray-300);
+}
+.faq-d[open] :is(.faq-d-q, .faq-d-icon) {
+  color: var(--color-indigo-400);
+}
+
 /* 觸控裝置沒有鍵盤快捷鍵，首頁搜尋框右邊的「Ctrl + K」在手機上會蓋住提示文字 */
 @media (pointer: coarse) {
   #shortcut {

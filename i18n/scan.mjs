@@ -1,7 +1,8 @@
 // PDF工具：找出上游寫死、沒走翻譯系統的英文介面文字（候選字串），對照 i18n/zh-TW.json 看還缺哪些。
 // 由 build.mjs 呼叫：建置結束時印出缺幾條（只提醒不擋）；node build.mjs i18n-scan 把缺的寫成檔案，翻好再併進對照表。
 //
-// 來源：建置輸出的英文頁面（根目錄的 *.html，已展開共用片段），以及上游 src/js 的 .ts／.js 字串常值。
+// 來源：建置輸出的繁中頁面（zh-TW/*.html，已展開共用片段、套過上游自己的翻譯），以及上游 src/js 的 .ts／.js 字串常值。
+// 上游 v2.8.12 起自己翻了大部分（頁面在建置時換、程式用 trText() 查 locales/zh-TW/ui.json），這些不算漏翻。
 // 用上游已安裝的 jsdom 與 typescript 解析（npm ci 時核對過完整性雜湊）。
 // 這是粗篩：會混進類別名稱、內部訊息等雜訊，翻譯時放進對照表的 ignore 就不會再列出來。
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -11,7 +12,9 @@ import { join, relative, sep } from 'node:path';
 const ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tooltip'];
 // SIMPLE_MODE 沒有連到的上游官網頁面（授權條款、隱私權、聯絡、行銷頁）：不翻。
 // 法律文字由 AI 翻譯可能改變意思，而且內容是 BentoPDF 官網自己的，不是這個網站的
-export const UNLINKED_PAGES = ['about.html', 'contact.html', 'faq.html', 'licensing.html', 'privacy.html', 'terms.html', 'pdf-converter.html', 'pdf-merge-split.html', 'pdf-security.html'];
+// （壓縮頁連到 hyper-compress 的那個連結由 brand/brand.js 的 plainVendorLinks() 換成純文字）
+export const UNLINKED_PAGES = ['about.html', 'contact.html', 'faq.html', 'licensing.html', 'privacy.html', 'terms.html', 'pdf-converter.html', 'pdf-merge-split.html', 'pdf-security.html', 'hyper-compress.html', 'kura.html'];
+const CJK = /[\u3400-\u9fff]/;
 // 這些函式的字串參數是程式內部用的（選擇器、事件、翻譯鍵、紀錄），不是介面文字
 const INTERNAL_CALLS = /^(console\.\w+|querySelector(All)?|getElementById|getElementsByClassName|closest|matches|addEventListener|removeEventListener|createElement|createElementNS|setAttribute|getAttribute|removeAttribute|hasAttribute|toggleAttribute|classList\.\w+|t|translate|i18next\.t|translateOrFallback|import|require|postMessage|getStoredItem|setStoredItem|localStorage\.\w+|sessionStorage\.\w+|fetch|dispatchEvent|CustomEvent|Event|RegExp|setProperty|getPropertyValue|replace|replaceAll|split|includes|startsWith|endsWith|indexOf|test|match|join)$/;
 
@@ -27,8 +30,9 @@ export function scan(src, assetsDir) {
   };
 
   // --- 頁面 ---
-  for (const f of readdirSync(assetsDir).filter((f) => f.endsWith('.html') && !UNLINKED_PAGES.includes(f))) {
-    const doc = new JSDOM(readFileSync(join(assetsDir, f), 'utf8')).window.document;
+  const pagesDir = join(assetsDir, 'zh-TW');
+  for (const f of readdirSync(pagesDir).filter((f) => f.endsWith('.html') && !UNLINKED_PAGES.includes(f))) {
+    const doc = new JSDOM(readFileSync(join(pagesDir, f), 'utf8')).window.document;
     const walker = doc.createTreeWalker(doc.documentElement, 5);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (n.nodeType === 3) {
@@ -97,12 +101,14 @@ export function scan(src, assetsDir) {
     }
   }
 
-  return { strings, patterns };
+  // 上游自己翻好的：key 就是英文原文，變數寫成 {{name}}
+  const upstream = JSON.parse(readFileSync(join(assetsDir, 'locales', 'zh-TW', 'ui.json'), 'utf8'));
+  return { strings, patterns, upstream: new Set(Object.keys(upstream).map(norm)) };
 }
 
 // 字串候選：有兩個以上連續字母、不像識別字／類別名稱／網址／路徑（句型另外要求三個，見 collect）
 function looksLikeText(s) {
-  if (!s || s.length > 500 || !/[A-Za-z]{2}/.test(s)) return false;
+  if (!s || s.length > 500 || !/[A-Za-z]{2}/.test(s) || CJK.test(s)) return false;
   if (/^(https?:|data:|blob:|\/|\.\/|#|\.|@|--)/.test(s)) return false;
   if (/^[\w$.-]+\.(js|mjs|ts|css|json|wasm|pdf|png|svg|html|woff2?|ttf|otf)$/i.test(s)) return false;
   if (!/\s/.test(s)) {
@@ -146,9 +152,9 @@ function listCode(dir) {
   return out;
 }
 
-// 對照表還沒涵蓋的候選（strings、templates、ignore 都算涵蓋）
+// 對照表還沒涵蓋的候選（strings、templates、ignore 與上游自己翻好的都算涵蓋）
 export function missing(found, dict) {
-  const covered = new Set([...Object.keys(dict.strings || {}), ...Object.keys(dict.templates || {}), ...(dict.ignore || [])]);
+  const covered = new Set([...Object.keys(dict.strings || {}), ...Object.keys(dict.templates || {}), ...(dict.ignore || []), ...found.upstream]);
   const pick = (map) => [...map].filter(([s]) => !covered.has(s)).map(([s, w]) => ({ en: s, where: [...w].slice(0, 3) }));
   return { strings: pick(found.strings), templates: pick(found.patterns) };
 }

@@ -1,0 +1,39 @@
+diff --git a/src/js/language-redirect.js b/src/js/language-redirect.js
+index ac364e8..97f88ee 100644
+--- a/src/js/language-redirect.js
++++ b/src/js/language-redirect.js
+@@ -14,7 +14,10 @@
+ 
+   var choice;
+   try {
+-    choice = window.localStorage.getItem('bentopdf-language');
++    // i18nextLng: written by v2.8.8 and older on every page view
++    choice =
++      window.localStorage.getItem('bentopdf-language') ||
++      window.localStorage.getItem('i18nextLng');
+   } catch {
+     choice = null;
+   }
+@@ -27,11 +30,6 @@
+     return languages.indexOf(primary) !== -1 ? primary : null;
+   }
+ 
+-  function cameFromThisSite() {
+-    var origin = window.location.origin + '/';
+-    return document.referrer.slice(0, origin.length) === origin;
+-  }
+-
+   function detect() {
+     var preferred = window.navigator.languages || [window.navigator.language];
+     for (var i = 0; i < preferred.length; i++) {
+@@ -45,7 +43,9 @@
+   var target = null;
+   if (choice) {
+     if (languages.indexOf(choice) !== -1) target = choice;
+-  } else if ((rest === '' || rest === 'index.html') && !cameFromThisSite()) {
++  } else {
++    // Every page, not only the home page: bookmarks and links without a
++    // language prefix keep opening in the visitor's language, as in v2.8.8
+     target = detect();
+   }
+   if (!target || target === 'en') return;

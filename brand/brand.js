@@ -30,11 +30,10 @@
     return svg;
   }
 
-  // 介面語言：網址的語言前綴，沒有就看上游記的設定，都沒有是預設的繁中
+  // 介面語言：網址的語言前綴，沒有就是英文（上游 v2.8.12 起；其他語言的人會先被 language-redirect.js 轉到有前綴的網址，patches/0002）
   function uiLang() {
     var m = /^\/([a-z]{2}(?:-[A-Z]{2})?)(?:\/|$)/.exec(location.pathname);
-    if (m) return m[1];
-    try { return localStorage.getItem('i18nextLng') || 'zh-TW'; } catch (e) { return 'zh-TW'; }
+    return m ? m[1] : 'en';
   }
 
   // 工具頁的導覽列有 #nav-brand；首頁的導覽列是另一份，沒有 id，找圖示旁邊的名稱
@@ -108,7 +107,9 @@
   var busy = false;
   function tellDesk() {
     var h1 = document.querySelector('#uploader h1, main h1, h1'), tool = !document.getElementById('tools-header');
-    window.parent.postMessage({ cmurx: 'pdf', path: location.pathname, title: tool && h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '', busy: busy, tab: !window.crossOriginIsolated && ISOLATED.test(location.pathname) }, DESK);
+    // 繁中的前綴不講（上游 v2.8.12 起每頁都有）：工作台的網址照舊是 /pdf、/pdf?p=/merge-pdf，沒有前綴的會自己轉回來
+    var path = location.pathname.replace(/^\/zh-TW(?=\/|$)/, '') || '/';
+    window.parent.postMessage({ cmurx: 'pdf', path: path, title: tool && h1 ? h1.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '', busy: busy, tab: !window.crossOriginIsolated && ISOLATED.test(location.pathname) }, DESK);
   }
   function setBusy(v) { if (busy !== v) { busy = v; tellDesk(); } }
   function deskFrame() {
@@ -160,7 +161,13 @@
       .catch(function () { /* 拿不到就不顯示，不影響使用 */ });
   }
 
+  // 壓縮頁的常見問題連到上游的 Hyper Compress 介紹頁（商業授權的價格與購買按鈕，跟這裡無關）：只留文字
+  function plainVendorLinks() {
+    document.querySelectorAll('a[href$="/hyper-compress"]').forEach(function (a) { a.replaceWith(a.textContent); });
+  }
+
   function run() {
+    plainVendorLinks();
     guide();
     if (IN_DESK) { watchTitle(); return; }
     brandSub();

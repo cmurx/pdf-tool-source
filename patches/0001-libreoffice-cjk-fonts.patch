@@ -1,5 +1,5 @@
 diff --git a/.env.example b/.env.example
-index 18835b9..c59c4cd 100644
+index 578a027..9aed175 100644
 --- a/.env.example
 +++ b/.env.example
 @@ -21,6 +21,12 @@ VITE_TESSERACT_LANG_URL=
@@ -13,13 +13,13 @@ index 18835b9..c59c4cd 100644
 +VITE_LIBREOFFICE_FONT_URLS=
 +
  # Default UI language (build-time)
- # Supported: en, ar, be, fr, de, es, zh, zh-TW, vi, tr, id, it, pt, nl, da, ko, sv, ru
+ # Supported: en, ar, be, fr, de, es, zh, zh-TW, vi, tr, id, it, pt, nl, da, ko, sv, ru, pl, ja, uk, sk, ca, fa
  VITE_DEFAULT_LANGUAGE=
 diff --git a/src/js/utils/libreoffice-loader.ts b/src/js/utils/libreoffice-loader.ts
-index 8321f63..b3c6e1c 100644
+index e6bfbf4..2faa0ff 100644
 --- a/src/js/utils/libreoffice-loader.ts
 +++ b/src/js/utils/libreoffice-loader.ts
-@@ -10,6 +10,43 @@ import type { InputFormat } from '@matbee/libreoffice-converter/browser';
+@@ -12,6 +12,43 @@ import { trText } from '../i18n/i18n.js';
  
  const LIBREOFFICE_LOCAL_PATH = import.meta.env.BASE_URL + 'libreoffice-wasm/';
  
@@ -63,8 +63,8 @@ index 8321f63..b3c6e1c 100644
  export interface LoadProgress {
    phase: 'loading' | 'initializing' | 'converting' | 'complete' | 'ready';
    percent: number;
-@@ -75,7 +112,7 @@ export class LibreOfficeConverter {
-         message: 'Loading conversion engine...',
+@@ -82,7 +119,7 @@ export class LibreOfficeConverter {
+         message: trText('Loading conversion engine...'),
        });
  
 -      const [sofficeWasmUrl, sofficeDataUrl] = await Promise.all([
@@ -72,7 +72,7 @@ index 8321f63..b3c6e1c 100644
          fetchAsDecompressedUrl(
            `${this.basePath}soffice.wasm.gz`,
            'application/wasm'
-@@ -84,9 +121,11 @@ export class LibreOfficeConverter {
+@@ -91,9 +128,11 @@ export class LibreOfficeConverter {
            `${this.basePath}soffice.data.gz`,
            'application/octet-stream'
          ),
